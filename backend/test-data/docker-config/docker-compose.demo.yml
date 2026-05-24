@@ -1,0 +1,6 @@
+services:
+  api-demo:
+    image: ejemplo/api-demo:latest
+    environment:
+      APP_ENV: demo
+      LOG_LEVEL: info

@@ -1,0 +1,164 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Gestion de tareas</p>
+      <h2 class="page-title">Crear, editar y ejecutar backups</h2>
+      <p class="page-subtitle">
+        Las rutas quedan limitadas a <span class="mono">/app/test-data</span> y
+        <span class="mono">/app/backups</span> para mantener operaciones controladas.
+      </p>
+    </div>
+
+    <div class="button-row">
+      <button class="btn btn-primary" type="button" [disabled]="refreshing" (click)="loadJobs({ initial: false })">
+        {{ refreshing ? 'Actualizando...' : 'Recargar lista' }}
+      </button>
+      <button class="btn btn-ghost" type="button" (click)="cancelEdit()">Nueva tarea</button>
+    </div>
+  </header>
+
+  @if (feedback) {
+    <p class="flash" [class.flash-success]="feedbackType === 'success'" [class.flash-error]="feedbackType === 'error'">
+      {{ feedback }}
+    </p>
+  }
+
+  <div class="split-layout">
+    <section class="surface card">
+      <div class="page-header subsection-header">
+        <div>
+          <p class="eyebrow">{{ editingJobId ? 'Edicion' : 'Alta' }}</p>
+          <h3 class="page-title subsection-title">
+            {{ editingJobId ? 'Editar tarea' : 'Crear tarea de backup' }}
+          </h3>
+        </div>
+      </div>
+
+      <form class="form-grid" [formGroup]="form" (ngSubmit)="submit()">
+        <div class="form-grid two-columns">
+          <div class="field">
+            <label for="name">Nombre</label>
+            <input id="name" type="text" formControlName="name" />
+          </div>
+
+          <div class="field">
+            <label for="enabled">Estado inicial</label>
+            <select id="enabled" formControlName="enabled">
+              <option [ngValue]="true">Activa</option>
+              <option [ngValue]="false">Desactivada</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="description">Descripcion</label>
+          <textarea id="description" formControlName="description"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="sourcePath">Ruta origen</label>
+          <input id="sourcePath" type="text" formControlName="sourcePath" />
+        </div>
+
+        <div class="field">
+          <label for="destinationPath">Ruta destino</label>
+          <input id="destinationPath" type="text" formControlName="destinationPath" />
+        </div>
+
+        <div class="button-row">
+          <button class="btn btn-primary" type="submit" [disabled]="saving">
+            {{ saving ? 'Guardando...' : editingJobId ? 'Actualizar tarea' : 'Crear tarea' }}
+          </button>
+          <button class="btn btn-ghost" type="button" (click)="cancelEdit()">Limpiar</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="surface card">
+      <p class="eyebrow">Rutas de prueba</p>
+      <p class="muted">Puedes reutilizar estas carpetas ficticias incluidas en el proyecto:</p>
+      <ul class="muted">
+        <li><span class="mono">/app/test-data/documentos</span></li>
+        <li><span class="mono">/app/test-data/proyectos</span></li>
+        <li><span class="mono">/app/test-data/docker-config</span></li>
+        <li><span class="mono">/app/test-data/compartida</span></li>
+        <li><span class="mono">/app/test-data/logs</span></li>
+      </ul>
+    </section>
+  </div>
+
+  <section class="surface card section-spacing">
+    <p class="eyebrow">Listado</p>
+    @if (loading) {
+      <p class="muted">Cargando tareas...</p>
+    } @else {
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Tarea</th>
+              <th>Origen</th>
+              <th>Destino</th>
+              <th>Campos</th>
+              <th>Estado</th>
+              <th>Ultima ejecucion</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (job of jobs; track job.id) {
+              <tr>
+                <td data-label="Tarea">
+                  <strong>{{ job.name }}</strong>
+                  <p class="muted">{{ job.description || 'Sin descripcion' }}</p>
+                </td>
+                <td data-label="Origen" class="mono">{{ job.sourcePath }}</td>
+                <td data-label="Destino" class="mono">{{ job.destinationPath }}</td>
+                <td data-label="Campos">
+                  <p class="muted">ID: <span class="mono">#{{ job.id }}</span></p>
+                  <p class="muted">Ejecuciones: {{ job.totalRuns || 0 }}</p>
+                  <p class="muted">Actualizada: {{ job.updatedAt | date: 'short' }}</p>
+                </td>
+                <td data-label="Estado">
+                  <span class="status-badge" [class]="job.enabled ? 'status-completed' : 'status-warning'">
+                    {{ job.enabled ? 'Activa' : 'Desactivada' }}
+                  </span>
+                </td>
+                <td data-label="Ultima ejecucion">
+                  @if (job.lastRun) {
+                    <span class="status-badge" [class]="statusClass(job.lastRun.status)">
+                      {{ statusLabel(job.lastRun.status) }}
+                    </span>
+                    <p class="muted">{{ job.lastRun.createdAt | date: 'short' }}</p>
+                  } @else {
+                    <span class="muted">Sin ejecuciones</span>
+                  }
+                </td>
+                <td data-label="Acciones">
+                  <div class="action-row">
+                    <button class="btn btn-ghost action-btn" type="button" (click)="editJob(job)">
+                      <span class="action-btn-label">Editar</span>
+                    </button>
+                    <button class="btn btn-primary action-btn" type="button" (click)="runJob(job)">
+                      <span class="action-btn-label">Ejecutar</span>
+                    </button>
+                    <button class="btn btn-ghost action-btn" type="button" (click)="toggleEnabled(job)">
+                      <span class="action-btn-label">{{ job.enabled ? 'Desactivar' : 'Activar' }}</span>
+                    </button>
+                    <button class="btn btn-danger action-btn" type="button" (click)="deleteJob(job)">
+                      <span class="action-btn-label">Eliminar</span>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="7" class="muted">No hay tareas registradas.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</section>

@@ -1,0 +1,1 @@
+Carpeta compartida ficticia para pruebas del centro de control.

@@ -1,0 +1,26 @@
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <img class="brand-mark" src="brand-emblem.svg" alt="Backup Control Center" />
+      <div>
+        <p class="eyebrow">Backup Operations</p>
+        <h1>Backup Control Center</h1>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Dashboard</a>
+      <a routerLink="/jobs" routerLinkActive="active">Tareas de backup</a>
+      <a routerLink="/runs" routerLinkActive="active">Historial y logs</a>
+    </nav>
+
+    <div class="sidebar-card">
+      <p class="sidebar-title">Estado de la plataforma</p>
+      <p>Gestiona tareas, ejecuciones, verificaciones y descargas desde una sola consola operativa.</p>
+    </div>
+  </aside>
+
+  <main class="content">
+    <router-outlet></router-outlet>
+  </main>
+</div>

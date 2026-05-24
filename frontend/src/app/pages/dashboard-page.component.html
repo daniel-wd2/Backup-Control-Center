@@ -1,0 +1,110 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Vision general</p>
+      <h2 class="page-title">Panel de control de copias de seguridad</h2>
+      <p class="page-subtitle">
+        Estado operativo del sistema, ultimas ejecuciones y uso del almacenamiento.
+      </p>
+    </div>
+
+    <div class="button-row">
+      <button class="btn btn-primary" type="button" [disabled]="refreshing" (click)="loadSummary({ initial: false })">
+        {{ refreshing ? 'Actualizando...' : 'Actualizar' }}
+      </button>
+    </div>
+  </header>
+
+  @if (feedback) {
+    <p class="flash" [class.flash-success]="feedbackType === 'success'" [class.flash-error]="feedbackType === 'error'">
+      {{ feedback }}
+    </p>
+  }
+
+  @if (loading) {
+    <p class="pill-note surface card">Cargando resumen del dashboard...</p>
+  } @else if (summary; as data) {
+    <div class="grid cards-grid">
+      <article class="surface card">
+        <p class="metric-label">Total tareas</p>
+        <p class="metric-value">{{ data.totalJobs }}</p>
+      </article>
+      <article class="surface card">
+        <p class="metric-label">Tareas activas</p>
+        <p class="metric-value">{{ data.activeJobs }}</p>
+      </article>
+      <article class="surface card">
+        <p class="metric-label">Total ejecuciones</p>
+        <p class="metric-value">{{ data.totalRuns }}</p>
+      </article>
+      <article class="surface card">
+        <p class="metric-label">Backups correctos</p>
+        <p class="metric-value">{{ data.completedRuns }}</p>
+      </article>
+      <article class="surface card">
+        <p class="metric-label">Backups fallidos</p>
+        <p class="metric-value">{{ data.failedRuns }}</p>
+      </article>
+      <article class="surface card">
+        <p class="metric-label">En ejecucion</p>
+        <p class="metric-value">{{ data.runningRuns }}</p>
+      </article>
+      <article class="surface card">
+        <p class="metric-label">Espacio ocupado</p>
+        <p class="metric-value">{{ formatBytes(data.totalSizeBytes) }}</p>
+      </article>
+    </div>
+
+    <div class="grid section-spacing">
+      <article class="surface card">
+        <p class="eyebrow">Ultima actividad</p>
+        @if (data.latestRun) {
+          <h3>{{ data.latestRun.backupJob?.name }}</h3>
+          <p class="status-badge" [class]="statusClass(data.latestRun.status)">
+            {{ statusLabel(data.latestRun.status) }}
+          </p>
+          <p class="muted">Archivo: <span class="mono">{{ data.latestRun.fileName || 'Sin ZIP generado' }}</span></p>
+          <p class="muted">
+            {{ (data.latestRun.finishedAt || data.latestRun.createdAt) | date: 'short' }}
+          </p>
+        } @else {
+          <p class="muted">Todavia no hay ejecuciones registradas.</p>
+        }
+      </article>
+
+      <article class="surface card">
+        <p class="eyebrow">Ejecuciones recientes</p>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Tarea</th>
+                <th>Estado</th>
+                <th>Fecha</th>
+                <th>Tamano</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (run of data.recentRuns; track run.id) {
+                <tr>
+                  <td data-label="Tarea">{{ run.backupJob?.name }}</td>
+                  <td data-label="Estado">
+                    <span class="status-badge" [class]="statusClass(run.status)">
+                      {{ statusLabel(run.status) }}
+                    </span>
+                  </td>
+                  <td data-label="Fecha">{{ run.createdAt | date: 'short' }}</td>
+                  <td data-label="Tamano">{{ formatBytes(run.sizeBytes) }}</td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="4" class="muted">No hay ejecuciones todavia.</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </div>
+  }
+</section>

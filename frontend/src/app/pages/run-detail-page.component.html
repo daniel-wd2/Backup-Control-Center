@@ -1,0 +1,81 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Detalle</p>
+      <h2 class="page-title">Ejecucion y logs</h2>
+      <p class="page-subtitle">Informacion completa del backup seleccionado, incluyendo checksum y eventos registrados.</p>
+    </div>
+
+    <a class="btn btn-ghost" routerLink="/runs">Volver al historial</a>
+  </header>
+
+  @if (loading) {
+    <p class="pill-note surface card">Cargando detalle de la ejecucion...</p>
+  } @else if (feedback) {
+    <p class="flash flash-error">{{ feedback }}</p>
+  } @else if (run) {
+    <div class="grid">
+      <article class="surface card">
+        <div class="page-header page-header-tight">
+          <div>
+            <p class="eyebrow">Resumen</p>
+            <h3 class="page-title detail-title">
+              {{ run.backupJob?.name }} - Run #{{ run.id }}
+            </h3>
+          </div>
+          <span class="status-badge" [class]="statusClass(run.status)">
+            {{ statusLabel(run.status) }}
+          </span>
+        </div>
+
+        <div class="grid cards-grid section-spacing">
+          <div class="surface card">
+            <p class="metric-label">Archivo</p>
+            <p class="mono">{{ run.fileName || 'No disponible' }}</p>
+          </div>
+          <div class="surface card">
+            <p class="metric-label">Tamano</p>
+            <p class="mono">{{ formatBytes(run.sizeBytes) }}</p>
+          </div>
+          <div class="surface card">
+            <p class="metric-label">Duracion</p>
+            <p class="mono">{{ run.durationSeconds || 0 }} segundos</p>
+          </div>
+          <div class="surface card">
+            <p class="metric-label">Checksum</p>
+            <p class="mono">{{ run.checksum || 'No disponible' }}</p>
+          </div>
+        </div>
+
+        <div class="grid section-spacing">
+          <p class="muted">Inicio: {{ run.startedAt | date: 'short' }}</p>
+          <p class="muted">Fin: {{ run.finishedAt | date: 'short' }}</p>
+          <p class="muted">Origen: <span class="mono">{{ run.backupJob?.sourcePath || 'No disponible' }}</span></p>
+          <p class="muted">Destino: <span class="mono">{{ run.backupJob?.destinationPath || 'No disponible' }}</span></p>
+          <p class="muted">Tarea activa: {{ run.backupJob?.enabled ? 'Si' : 'No' }}</p>
+          <p class="muted">Ruta del archivo: <span class="mono">{{ run.filePath || 'No disponible' }}</span></p>
+          @if (run.errorMessage) {
+            <p class="flash flash-error">{{ run.errorMessage }}</p>
+          }
+        </div>
+      </article>
+
+      <article class="surface card">
+        <p class="eyebrow">Logs</p>
+        <div class="grid">
+          @for (log of logs; track log.id) {
+            <div class="surface card">
+              <div class="page-header subsection-header-sm">
+                <strong class="mono">{{ log.level }}</strong>
+                <span class="muted">{{ log.createdAt | date: 'short' }}</span>
+              </div>
+              <p>{{ log.message }}</p>
+            </div>
+          } @empty {
+            <p class="muted">No hay logs para esta ejecucion.</p>
+          }
+        </div>
+      </article>
+    </div>
+  }
+</section>

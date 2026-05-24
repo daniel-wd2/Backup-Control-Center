@@ -1,0 +1,69 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum BackupStatus {
+  PENDIENTE
+  EN_EJECUCION
+  COMPLETADO
+  COMPLETADO_CON_ADVERTENCIAS
+  FALLIDO
+  CANCELADO
+  VERIFICADO
+  NO_ENCONTRADO
+}
+
+enum LogLevel {
+  INFO
+  WARN
+  ERROR
+}
+
+model BackupJob {
+  id              Int         @id @default(autoincrement())
+  name            String
+  description     String?
+  sourcePath      String
+  destinationPath String
+  enabled         Boolean     @default(true)
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  runs            BackupRun[]
+
+  @@map("backup_jobs")
+}
+
+model BackupRun {
+  id              Int          @id @default(autoincrement())
+  backupJobId     Int
+  status          BackupStatus @default(PENDIENTE)
+  fileName        String?
+  filePath        String?
+  sizeBytes       Int?
+  startedAt       DateTime?
+  finishedAt      DateTime?
+  durationSeconds Int?
+  errorMessage    String?
+  checksum        String?
+  createdAt       DateTime     @default(now())
+  backupJob       BackupJob     @relation(fields: [backupJobId], references: [id], onDelete: Cascade)
+  logs            BackupLog[]
+
+  @@map("backup_runs")
+}
+
+model BackupLog {
+  id          Int      @id @default(autoincrement())
+  backupRunId Int
+  level       LogLevel
+  message     String
+  createdAt   DateTime @default(now())
+  backupRun   BackupRun @relation(fields: [backupRunId], references: [id], onDelete: Cascade)
+
+  @@map("backup_logs")
+}

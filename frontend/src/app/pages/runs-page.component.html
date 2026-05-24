@@ -1,0 +1,100 @@
+<section class="page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Historial</p>
+      <h2 class="page-title">Ejecuciones, estados y verificacion</h2>
+      <p class="page-subtitle">
+        Consulta resultados, descarga ZIPs, revisa errores y lanza verificaciones manuales.
+      </p>
+    </div>
+
+    <div class="button-row">
+      <div class="field filter-field">
+        <label for="statusFilter">Filtrar por estado</label>
+        <select
+          id="statusFilter"
+          [ngModel]="selectedStatus"
+          (ngModelChange)="selectedStatus = $event; loadRuns()"
+        >
+          @for (status of statuses; track status) {
+            <option [ngValue]="status">{{ status === 'ALL' ? 'Todos' : statusLabel(status) }}</option>
+          }
+        </select>
+      </div>
+    </div>
+  </header>
+
+  @if (feedback) {
+    <p class="flash" [class.flash-success]="feedbackType === 'success'" [class.flash-error]="feedbackType === 'error'">
+      {{ feedback }}
+    </p>
+  }
+
+  <section class="surface card">
+    @if (loading) {
+      <p class="muted">Cargando historial...</p>
+    } @else {
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Tarea</th>
+              <th>Estado</th>
+              <th>Archivo</th>
+              <th>Campos</th>
+              <th>Duracion</th>
+              <th>Fecha</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (run of runs; track run.id) {
+              <tr>
+                <td data-label="ID" class="mono">#{{ run.id }}</td>
+                <td data-label="Tarea">{{ run.backupJob?.name }}</td>
+                <td data-label="Estado">
+                  <span class="status-badge" [class]="statusClass(run.status)">
+                    {{ statusLabel(run.status) }}
+                  </span>
+                </td>
+                <td data-label="Archivo">
+                  <span class="mono">{{ run.fileName || 'Sin ZIP' }}</span>
+                  @if (run.errorMessage) {
+                    <p class="muted">{{ run.errorMessage }}</p>
+                  }
+                </td>
+                <td data-label="Campos">
+                  <p class="muted">Job: <span class="mono">#{{ run.backupJobId }}</span></p>
+                  <p class="muted">Tamano: {{ formatBytes(run.sizeBytes) }}</p>
+                  <p class="muted">Checksum: <span class="mono">{{ run.checksum || 'Pendiente' }}</span></p>
+                </td>
+                <td data-label="Duracion">{{ run.durationSeconds || 0 }} s</td>
+                <td data-label="Fecha">{{ run.createdAt | date: 'short' }}</td>
+                <td data-label="Acciones">
+                  <div class="action-row">
+                    <a class="btn btn-ghost action-btn" [routerLink]="['/runs', run.id]">
+                      <span class="action-btn-label">Detalle</span>
+                    </a>
+                    <button class="btn btn-primary action-btn" type="button" (click)="verify(run)">
+                      <span class="action-btn-label">Verificar</span>
+                    </button>
+                    @if (run.fileName) {
+                      <a class="btn btn-ghost action-btn" [href]="downloadUrl(run.id)">
+                        <span class="action-btn-label">Descargar</span>
+                      </a>
+                    }
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="8" class="muted">Todavia no hay ejecuciones.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</section>

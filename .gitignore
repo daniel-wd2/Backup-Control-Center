@@ -1,0 +1,14 @@
+.env
+.env.*
+!**/.env.example
+node_modules/
+dist/
+coverage/
+frontend/.angular/
+backend/backups/
+backups/
+*.zip
+.DS_Store
+npm-debug.log
+yarn-error.log
+adminer-data/
